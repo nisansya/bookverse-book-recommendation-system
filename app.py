@@ -2,6 +2,7 @@
 import streamlit as st
 import requests
 import urllib.parse
+import time
 
 # =====================================================
 # PAGE CONFIGURATION
@@ -229,19 +230,37 @@ def api_get(endpoint, params=None):
 # =====================================================
 
 def check_backend():
+    for attempt in range(3):
 
-    try:
+        try:
 
-        response = requests.get(
-            f"{API_BASE_URL}/health",
-            timeout=5
-        )
+            response = requests.get(
+                f"{API_BASE_URL}/health",
+                timeout=30
+            )
 
-        return response.status_code == 200
+            if response.status_code == 200:
+                return True
 
-    except Exception:
+        except Exception:
+            pass
 
-        return False
+        time.sleep(2)
+
+    return False
+
+    # try:
+
+    #     response = requests.get(
+    #         f"{API_BASE_URL}/health",
+    #         timeout=30
+    #     )
+
+    #     return response.status_code == 200
+
+    # except Exception:
+
+    #     return False
 
 
 # =====================================================
@@ -418,14 +437,22 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
+with st.sidebar:
+    with st.spinner("Waking up server, first load may take ~1 minute..."):
+        connected = check_backend()
 
-if check_backend():
+        if connected:
+            st.success("Backend Connected")
+        else:
+            st.error("Backend Disconnected")
 
-    st.sidebar.success("Backend Connected")
+# if check_backend():
 
-else:
+#     st.sidebar.success("Backend Connected")
 
-    st.sidebar.error("Backend Disconnected")
+# else:
+
+#     st.sidebar.error("Backend Disconnected")
 
 st.sidebar.caption(
     "Powered by FastAPI + TF-IDF + OpenLibrary"
