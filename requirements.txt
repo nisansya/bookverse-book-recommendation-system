@@ -1,0 +1,12 @@
+jupyter 
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn==1.10.0 
+python-multipart
+nltk
+streamlit
+pydantic
+requests
+httpx
